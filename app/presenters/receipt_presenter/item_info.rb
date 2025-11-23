@@ -7,6 +7,7 @@ class ReceiptPresenter::ItemInfo
   include PreorderHelper
   include ProductsHelper
   include BasePrice::Recurrence
+  include GithubHelper
 
   attr_reader :product, :purchase
 
