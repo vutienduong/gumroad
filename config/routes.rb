@@ -763,6 +763,7 @@ Rails.application.routes.draw do
     get "/analytics/data/by_date", to: "analytics#data_by_date", as: "analytics_data_by_date"
     get "/analytics/data/by_state", to: "analytics#data_by_state", as: "analytics_data_by_state"
     get "/analytics/data/by_referral", to: "analytics#data_by_referral", as: "analytics_data_by_referral"
+    get "/analytics/rich_content_page_views/:product_id", to: "analytics#rich_content_page_views", as: "analytics_rich_content_page_views"
 
     # audience
     get "/audience" => redirect("/dashboard/audience")
@@ -871,6 +872,7 @@ Rails.application.routes.draw do
     get "/read/:id/:product_file_id", to: "url_redirects#read", as: :url_redirect_read_for_product_file
 
     get "/d/:id", to: "url_redirects#download_page", as: :url_redirect_download_page
+    post "/d/:id/track_rich_content_page_view", to: "url_redirects#track_rich_content_page_view", as: :track_rich_content_page_view
     get "/confirm", to: "url_redirects#confirm_page", as: :confirm_page
     post "/confirm-redirect", to: "url_redirects#confirm"
     post "/r/:id/send_to_kindle", to: "url_redirects#send_to_kindle", as: :send_to_kindle

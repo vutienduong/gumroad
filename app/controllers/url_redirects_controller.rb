@@ -13,7 +13,8 @@ class UrlRedirectsController < ApplicationController
   before_action :redirect_to_coffee_page_if_needed, only: :download_page
   before_action :check_permissions, only: %i[show stream download_page
                                              hls_playlist download_subtitle_file read
-                                             download_archive latest_media_locations download_product_files audio_durations]
+                                             download_archive latest_media_locations download_product_files audio_durations
+                                             track_rich_content_page_view]
   before_action :hide_layouts, only: %i[
     confirm_page membership_inactive_page expired rental_expired_page show download_page download_product_files stream smil hls_playlist download_subtitle_file read
   ]
@@ -25,7 +26,8 @@ class UrlRedirectsController < ApplicationController
   after_action -> { create_consumption_event!(ConsumptionEvent::EVENT_TYPE_VIEW) }, only: [:download_page]
 
   skip_before_action :check_suspended, only: %i[show stream confirm confirm_page download_page
-                                                download_subtitle_file download_archive download_product_files audio_durations]
+                                                download_subtitle_file download_archive download_product_files audio_durations
+                                                track_rich_content_page_view]
   before_action :set_noindex_header, only: %i[confirm_page download_page]
 
   rescue_from ActionController::RoutingError do |exception|
@@ -277,6 +279,46 @@ class UrlRedirectsController < ApplicationController
     end
 
     render json:
+  end
+
+  def track_rich_content_page_view
+    rich_content_id = params[:rich_content_id]
+    return render json: { success: false, error: "Missing rich_content_id" }, status: :bad_request if rich_content_id.blank?
+
+    rich_content = RichContent.find_by_external_id(rich_content_id)
+    return render json: { success: false, error: "Rich content not found" }, status: :not_found unless rich_content
+
+    product = @url_redirect.referenced_link
+    return render json: { success: false, error: "Product not found" }, status: :not_found unless product
+
+    skip = is_bot?
+    skip |= logged_in_user.present? && product.user_id == current_seller&.id
+
+    unless skip
+      data = {
+        rich_content_id: rich_content.id,
+        rich_content_external_id: rich_content.external_id,
+        product_id: product.id,
+        purchase_id: @url_redirect.purchase&.id,
+        timestamp: Time.current.iso8601,
+        seller_id: product.user_id,
+        user_id: logged_in_user&.id,
+        ip_address: request.remote_ip,
+        browser_guid: cookies[:_gumroad_guid],
+        page_position: rich_content.position,
+        page_title: rich_content.title
+      }
+
+      job_params = {
+        class_name: "RichContentPageView",
+        id: SecureRandom.uuid,
+        body: data
+      }
+
+      ElasticsearchIndexerWorker.perform_async("index", job_params.deep_stringify_keys)
+    end
+
+    render json: { success: true }
   end
 
   private
