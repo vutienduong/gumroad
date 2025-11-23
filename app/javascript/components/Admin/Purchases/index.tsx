@@ -12,6 +12,7 @@ import AdminResendReceiptForm from "$app/components/Admin/Purchases/ResendReceip
 import { CopyToClipboard } from "$app/components/CopyToClipboard";
 import { Icon } from "$app/components/Icons";
 import { showAlert } from "$app/components/server-components/Alert";
+import { TextWithGitHubReferences } from "$app/components/GitHubHoverCard";
 
 import { type RefundPolicy, RefundPolicyTitle } from "./RefundPolicy";
 import { type PurchaseStatesInfo, PurchaseStates } from "./States";
@@ -377,7 +378,9 @@ const Info = ({ purchase }: { purchase: Purchase }) => (
       {purchase.custom_fields.map((field, index) => (
         <React.Fragment key={index}>
           <dt>{field.name}</dt>
-          <dd>{field.value.toString()} (custom field)</dd>
+          <dd>
+            <TextWithGitHubReferences text={field.value.toString()} /> (custom field)
+          </dd>
         </React.Fragment>
       ))}
 

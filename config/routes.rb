@@ -286,6 +286,7 @@ Rails.application.routes.draw do
     get "/hackathon", to: "home#hackathon"
     get "/small-bets", to: "home#small_bets"
     resource :github_stars, only: [:show]
+    get "/api/github_info", to: "api/github_info#show", as: :api_github_info
 
     namespace :gumroad_blog, path: "blog" do
       root to: "posts#index"
