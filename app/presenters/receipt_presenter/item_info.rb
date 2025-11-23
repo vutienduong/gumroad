@@ -47,7 +47,9 @@ class ReceiptPresenter::ItemInfo
     end
 
     def custom_receipt_note
-      nil
+      return if product.custom_receipt.blank?
+
+      product.custom_receipt
     end
 
     def free_trial_purchase_note
