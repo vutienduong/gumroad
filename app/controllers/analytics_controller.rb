@@ -51,6 +51,29 @@ class AnalyticsController < Sellers::BaseController
     render json: data
   end
 
+  def rich_content_page_views
+    authorize :analytics, :index?
+
+    product = current_seller.products.find_by_external_id(params[:product_id])
+    return render json: { error: "Product not found" }, status: :not_found unless product
+
+    begin
+      start_date = params[:start_date] ? Date.parse(params[:start_date]) : 30.days.ago.to_date
+      end_date = params[:end_date] ? Date.parse(params[:end_date]) : Date.current
+    rescue ArgumentError
+      return render json: { error: "Invalid date format" }, status: :bad_request
+    end
+
+    analytics = CreatorAnalytics::RichContentPageViews.new(
+      user: current_seller,
+      product: product,
+      dates: (start_date..end_date).to_a
+    )
+
+    data = analytics.total_views_by_rich_content
+    render json: data
+  end
+
   protected
     def set_time_range
       begin

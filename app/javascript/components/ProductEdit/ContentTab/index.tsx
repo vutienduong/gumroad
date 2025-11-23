@@ -66,6 +66,7 @@ import { WithTooltip } from "$app/components/WithTooltip";
 
 import { FileEmbed, FileEmbedConfig, getDownloadUrl } from "./FileEmbed";
 import { Page, PageTab, titleWithFallback } from "./PageTab";
+import { PageAnalytics } from "./PageAnalytics";
 
 declare global {
   interface Window {
@@ -831,6 +832,18 @@ const ContentTabContent = ({ selectedVariantId }: { selectedVariantId: string | 
                       ) : null}
                     </>
                   </ReactSortable>
+                ) : null}
+                {pages.length > 0 && isDesktop ? (
+                  <div className="mt-4">
+                    <PageAnalytics
+                      productId={id}
+                      pages={pages.map((p) => ({
+                        page_id: p.id,
+                        title: p.title,
+                        position: pages.indexOf(p),
+                      }))}
+                    />
+                  </div>
                 ) : null}
                 {isDesktop ? (
                   <>

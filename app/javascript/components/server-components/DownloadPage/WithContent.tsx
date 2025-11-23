@@ -213,6 +213,29 @@ const WithContent = ({
   const showPageList = pages.length > 1 || (pages.length === 1 && (pages[0]?.title ?? "").trim() !== "");
   const hasPreviousPage = activePageIndex > 0;
   const hasNextPage = activePageIndex < pages.length - 1;
+
+  // Track rich content page views
+  React.useEffect(() => {
+    if (!activePage) return;
+
+    const trackPageView = async () => {
+      try {
+        await request({
+          url: Routes.track_rich_content_page_view_path(props.token),
+          method: "POST",
+          accept: "json",
+          body: JSON.stringify({ rich_content_id: activePage.page_id }),
+        });
+      } catch (e) {
+        // Silently fail - tracking should not interfere with user experience
+        // eslint-disable-next-line no-console
+        console.error("Failed to track page view:", e);
+      }
+    };
+
+    void trackPageView();
+  }, [activePageIndex, activePage, props.token]);
+
   const downloadableFiles: FileDownloadInfo[] = [];
   for (const f of contentFiles) {
     if (f.download_url && !f.external_link_url)
